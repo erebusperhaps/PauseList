@@ -254,7 +254,10 @@ impl Ui {
                 ("Activity log", "Open".into()),
             ],
             _ => vec![
-                ("PauseList", "Version 1.0   /   Rust".into()),
+                (
+                    "PauseList",
+                    format!("Version {}   /   Rust", env!("CARGO_PKG_VERSION")),
+                ),
                 ("Settings folder", "Open".into()),
                 ("Refresh installed apps", "Refresh".into()),
                 ("Exit PauseList", "Restore and exit".into()),

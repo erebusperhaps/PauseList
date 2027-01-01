@@ -421,11 +421,17 @@ impl Engine {
                 return false;
             }
             let ok = if !packaged(k) {
-                let mut command = std::process::Command::new(k);
-                if let Some(parent) = std::path::Path::new(k).parent() {
-                    command.current_dir(parent);
-                }
-                command.spawn().is_ok()
+                let parent = std::path::Path::new(k).parent();
+                parent
+                    .and_then(|dir| shell::desktop_launch(k, dir.to_str()?))
+                    .unwrap_or_else(|| {
+                        log("Desktop shell unavailable. Using direct launch.");
+                        let mut command = std::process::Command::new(k);
+                        if let Some(dir) = parent {
+                            command.current_dir(dir);
+                        }
+                        command.spawn().is_ok()
+                    })
             } else {
                 let path = format!("shell:AppsFolder\\{k}");
                 unsafe {

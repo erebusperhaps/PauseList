@@ -170,3 +170,43 @@ pub unsafe fn shortcut(n: usize) -> bool {
     })();
     result.unwrap_or(false)
 }
+
+// Ask the interactive desktop to launch the app so it owns the new process.
+// Only fall back to direct creation if we never dispatched a launch request.
+pub fn desktop_launch(path: &str, directory: &str) -> Option<bool> {
+    use windows::Win32::System::Variant::VARIANT;
+    unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().ok()?;
+        let result = (|| -> windows::core::Result<bool> {
+            let windows: IShellWindows =
+                CoCreateInstance(&ShellWindows, None, CLSCTX_LOCAL_SERVER)?;
+            let empty = VARIANT::default();
+            let desktop = windows.FindWindowSW(
+                &VARIANT::from(0i32),
+                &empty,
+                SWC_DESKTOP,
+                &mut 0,
+                SWFO_NEEDDISPATCH,
+            )?;
+            let browser: IShellBrowser = desktop
+                .cast::<IServiceProvider>()?
+                .QueryService(&SID_STopLevelBrowser)?;
+            let folder: IShellFolderViewDual = browser
+                .QueryActiveShellView()?
+                .GetItemObject::<IDispatch>(SVGIO_BACKGROUND)?
+                .cast()?;
+            let shell: IShellDispatch2 = folder.Application()?.cast()?;
+            Ok(shell
+                .ShellExecute(
+                    &path.into(),
+                    &empty,
+                    &VARIANT::from(directory),
+                    &VARIANT::from("open"),
+                    &VARIANT::from(1i32),
+                )
+                .is_ok())
+        })();
+        CoUninitialize();
+        result.ok()
+    }
+}

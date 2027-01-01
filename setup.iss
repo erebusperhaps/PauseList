@@ -1,4 +1,4 @@
-#define Version "1.0"
+#define Version "1.0.1"
 [Setup]
 AppId={{190C777F-C605-4CFC-BB37-01FA64F04749}
 AppName=PauseList
@@ -23,8 +23,8 @@ OutputBaseFilename=PauseList-Setup
 OutputDir=target\installer
 Compression=lzma2
 SolidCompression=yes
-VersionInfoVersion={#Version}.0.0
-VersionInfoProductVersion={#Version}.0.0
+VersionInfoVersion={#Version}.0
+VersionInfoProductVersion={#Version}.0
 CloseApplications=no
 RestartApplications=no
 UsePreviousTasks=yes
